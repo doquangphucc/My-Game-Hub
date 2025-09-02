@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-y: auto; /* Allow vertical scrolling */
+            touch-action: manipulation;
+            perspective: 1000px;
+        }
+
+        /* --- General & Game Selection Styles --- */
+        .game-title {
+            font-family: 'Bungee', cursive;
+        }
+        .game-selection-button {
+            font-family: 'Bungee', cursive;
+            background-color: #a855f7;
+            text-shadow: 2px 2px 0 #6b21a8;
+            transition: all 0.1s ease-in;
+        }
+        .game-selection-button:hover {
+            background-color: #9333ea;
+            transform: scale(1.05);
+        }
+        .game-selection-button:active {
+            transform: translateY(2px) scale(1.05);
+            text-shadow: 1px 1px 0 #6b21a8;
+        }
+        .back-button {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(0,0,0,0.4);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease-in-out;
+        }
+        .back-button-wrapper {
+             transition: all 0.2s ease-in-out;
+        }
+        .back-button-wrapper:hover .back-button {
+            background-color: rgba(0,0,0,0.6);
+            border-color: white;
+        }
+         .back-button-wrapper:hover {
+            transform: scale(1.1);
+        }
+
+        /* --- Pikachu Game Styles --- */
+        #pikachu-game-screen .game-container {
+            position: relative;
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 4px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+        #pikachu-game-screen #line-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+        #pikachu-game-screen .tile {
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 2px solid #a78bfa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-size: clamp(1rem, 4.5vmin, 2rem);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            aspect-ratio: 1 / 1;
+        }
+        #pikachu-game-screen .tile:hover {
+            transform: scale(1.1);
+            background-color: #f5d0fe;
+        }
+        #pikachu-game-screen .tile.selected {
+            background-color: #facc15;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #facc15;
+        }
+        #pikachu-game-screen .progress-bar-container { background-color: rgba(0,0,0,0.4); }
+        #pikachu-game-screen #progress-bar {
+            background: linear-gradient(90deg, #f87171, #fb923c, #facc15, #a3e635, #4ade80);
+            transition: width 0.5s linear;
+        }
+        #pikachu-game-screen .game-button {
+            background-color: #a855f7;
+            text-shadow: 2px 2px 0 #6b21a8;
+            transition: all 0.1s ease-in;
+        }
+
+        /* --- Card Game Styles --- */
+        #card-game-screen .card-container {
+            position: relative;
+            width: 320px;
+            height: 140px;
+        }
+        #card-game-screen .card {
+            width: 100px;
+            height: 140px;
+            position: absolute;
+            transform-style: preserve-3d;
+            transition: transform 0.6s, left var(--shuffle-speed, 0.4s) ease-in-out;
+            cursor: pointer;
+        }
+        #card-game-screen .card.flipped { transform: rotateY(180deg); }
+        #card-game-screen .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        #card-game-screen .card-front {
+            background-color: #fff;
+            color: #1f2937;
+            font-size: 4rem;
+        }
+        #card-game-screen .card-back {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            font-size: 2rem;
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Screen: Game Selection -->
+    <div id="game-selection-screen" class="w-full max-w-md mx-auto text-center min-h-screen flex flex-col justify-center p-4">
+        <div>
+            <h1 class="game-title text-5xl md:text-6xl text-white mb-10" style="text-shadow: 4px 4px 0 #3b0764;">GAME HUB</h1>
+            <div class="space-y-6">
+                <button id="play-pikachu-btn" class="game-selection-button w-full py-4 rounded-lg text-white text-2xl uppercase tracking-widest border-2 border-purple-300 shadow-lg">Pikachu</button>
+                <button id="play-card-game-btn" class="game-selection-button w-full py-4 rounded-lg text-white text-2xl uppercase tracking-widest border-2 border-purple-300 shadow-lg">Tìm lá bài</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen: Pikachu Game -->
+    <div id="pikachu-game-screen" class="hidden w-full min-h-screen flex flex-col items-center justify-start md:justify-center relative p-4">
+         <!-- Back Button - Moved to bottom right -->
+         <div class="fixed bottom-4 right-4 z-[100] back-button-wrapper">
+               <button id="pikachu-back-button" class="back-button">
+                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+               </button>
+         </div>
+          <!-- Layout changed to flex-col-reverse on mobile -->
+        <div class="flex flex-col-reverse md:flex-row items-center justify-center gap-4 md:gap-8 mt-8 md:mt-0">
+            <div id="pikachu-board-container" class="game-container p-2 rounded-xl hidden">
+                <canvas id="line-canvas"></canvas>
+                <div id="game-board" class="grid gap-1"></div>
+            </div>
+            <div class="w-full md:w-64 flex flex-col items-center gap-6">
+                <h1 class="game-title text-4xl text-white text-center" style="text-shadow: 3px 3px 0 #3b0764;">PIKACHU</h1>
+                <div class="w-full text-center bg-purple-900/50 p-4 rounded-lg border-2 border-purple-400">
+                    <p class="text-lg text-white">SCORE</p>
+                    <p id="score" class="text-4xl mt-2 text-yellow-300">0</p>
+                </div>
+                <div class="w-full text-center bg-purple-900/50 p-4 rounded-lg border-2 border-purple-400">
+                     <p class="text-lg text-white mb-2">TIME</p>
+                     <div class="progress-bar-container w-full h-6 rounded-full overflow-hidden border-2 border-purple-400">
+                         <div id="progress-bar" class="h-full rounded-full"></div>
+                     </div>
+                </div>
+                <button id="start-button" class="game-button w-full py-3 rounded-lg text-white text-xl uppercase tracking-widest border-2 border-purple-300 shadow-lg">Start</button>
+            </div>
+        </div>
+        <div id="pikachu-modal" class="hidden absolute inset-0 bg-black/70 flex items-center justify-center p-4 z-20">
+            <div class="bg-gradient-to-br from-purple-600 to-indigo-700 border-4 border-yellow-300 p-10 rounded-lg text-center text-white">
+                <h2 id="pikachu-modal-title" class="text-5xl mb-4 game-title">YOU WIN!</h2>
+                <p class="text-xl mb-2">Final Score:</p>
+                <p id="pikachu-final-score" class="text-4xl mb-8 text-yellow-300">0</p>
+                <button id="pikachu-restart-button" class="game-button px-8 py-3 rounded-lg text-xl">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen: Card Game -->
+    <div id="card-game-screen" class="hidden w-full min-h-screen flex items-center justify-center relative p-4">
+        <!-- Back Button - Moved to bottom right -->
+        <div class="fixed bottom-4 right-4 z-[100] back-button-wrapper">
+            <button id="card-game-back-button" class="back-button">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            </button>
+        </div>
+        <div class="w-full max-w-md mx-auto bg-gray-50 dark:bg-slate-800 rounded-2xl shadow-lg p-6 md:p-8 text-center">
+             <div class="flex justify-between items-center mb-2">
+                     <h1 class="text-3xl md:text-4xl font-bold text-indigo-600 dark:text-indigo-400">Thử tài tinh mắt</h1>
+                     <div id="level-display" class="text-xl font-bold bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-300 px-4 py-1 rounded-lg">Cấp 1</div>
+             </div>
+             <p id="prompt-message" class="text-gray-700 dark:text-gray-300 mb-6 h-12 flex items-center justify-center text-lg bg-green-100 dark:bg-green-900/50 rounded-lg px-2">Sẵn sàng thử thách trí nhớ của bạn?</p>
+             <div id="card-container" class="card-container mx-auto mb-8">
+                     <div class="card" data-choice="rock" style="left: 0px;">
+                         <div class="card-face card-front">✊</div>
+                         <div class="card-face card-back">?</div>
+                     </div>
+                     <div class="card" data-choice="paper" style="left: 110px;">
+                         <div class="card-face card-front">✋</div>
+                         <div class="card-face card-back">?</div>
+                     </div>
+                     <div class="card" data-choice="scissors" style="left: 220px;">
+                         <div class="card-face card-front">✌️</div>
+                         <div class="card-face card-back">?</div>
+                     </div>
+             </div>
+             <div id="result-message" class="min-h-[56px] text-xl font-semibold"></div>
+             <button id="action-button" class="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300">Bắt đầu</button>
+        </div>
+    </div>
+
+
+    <script>
+        // --- Sound Manager ---
+        const SoundManager = {
+            sounds: {},
+            currentMusic: null,
+            isInitialized: false, // Prevent multiple initializations
+            init() {
+                if (this.isInitialized) return;
+                // A single user interaction to unlock audio context
+                const unlockAudio = () => {
+                    const soundList = [
+                        'pikachu_music', 'tile_click', 'pair_match', 'error', 'game_start', 'game_win', 'game_over',
+                        'card_game_music', 'card_flip', 'card_shuffle', 'level_win', 'level_lose', 'victory_fanfare', 'button_click'
+                    ];
+                    soundList.forEach(name => {
+                        // This part is problematic without actual audio files.
+                        // For a functional demo, we can replace this with a silent audio context unlock.
+                        // Or assume the files exist but might fail to load gracefully.
+                        try {
+                           this.sounds[name] = new Audio(`${name}.mp3`);
+                        } catch (e) {
+                           console.warn(`Could not create audio for ${name}. Sounds may not play.`);
+                        }
+                    });
+                    this.isInitialized = true;
+                    document.body.removeEventListener('click', unlockAudio);
+                    document.body.removeEventListener('touchend', unlockAudio);
+                };
+                document.body.addEventListener('click', unlockAudio);
+                document.body.addEventListener('touchend', unlockAudio);
+            },
+            playSound(name, loop = false) {
+                 if (!this.isInitialized) this.init();
+                const sound = this.sounds[name];
+                if (sound) {
+                    sound.currentTime = 0;
+                    sound.loop = loop;
+                    sound.play().catch(e => console.error(`Could not play sound: ${name}`, e));
+                }
+            },
+            stopSound(name) {
+                const sound = this.sounds[name];
+                if (sound) {
+                    sound.pause();
+                    sound.currentTime = 0;
+                }
+            },
+            playMusic(name) {
+                if (this.currentMusic) {
+                    this.stopSound(this.currentMusic);
+                }
+                this.currentMusic = name;
+                this.playSound(name, true);
+            },
+            stopMusic() {
+                if (this.currentMusic) {
+                    this.stopSound(this.currentMusic);
+                    this.currentMusic = null;
+                }
+            }
+        };
+        SoundManager.init();
+
+        // --- Game Manager ---
+        const gameSelectionScreen = document.getElementById('game-selection-screen');
+        const pikachuGameScreen = document.getElementById('pikachu-game-screen');
+        const cardGameScreen = document.getElementById('card-game-screen');
+        const playPikachuBtn = document.getElementById('play-pikachu-btn');
+        const playCardGameBtn = document.getElementById('play-card-game-btn');
+        
+        function showScreen(screen) {
+            gameSelectionScreen.classList.add('hidden');
+            pikachuGameScreen.classList.add('hidden');
+            cardGameScreen.classList.add('hidden');
+            screen.classList.remove('hidden');
+        }
+
+        playPikachuBtn.addEventListener('click', () => {
+            SoundManager.playSound('button_click');
+            showScreen(pikachuGameScreen);
+            PikachuGame.reset();
+        });
+        playCardGameBtn.addEventListener('click', () => {
+            SoundManager.playSound('button_click');
+            showScreen(cardGameScreen);
+            CardGame.reset();
+        });
+        
+        document.querySelectorAll('.back-button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                SoundManager.playSound('button_click');
+                SoundManager.stopMusic();
+                PikachuGame.stop();
+                CardGame.stop();
+                showScreen(gameSelectionScreen);
+            });
+        });
+
+        // --- Pikachu Game Logic ---
+        const PikachuGame = {
+            gameBoard: null, boardContainer: null, scoreEl: null, startBtn: null, restartBtn: null,
+            modal: null, modalTitle: null, finalScoreEl: null, progressBar: null,
+            canvas: null, ctx: null,
+            board: [], selectedTile: null, score: 0, pairsLeft: 0, timer: null, timeLeft: 0,
+            COLS: 0, ROWS: 0, // Will be set dynamically
+            NUM_ICONS: 18, TIME_LIMIT: 180,
+            ICONS: ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦'],
+
+            init() {
+                this.gameBoard = pikachuGameScreen.querySelector('#game-board');
+                this.boardContainer = pikachuGameScreen.querySelector('#pikachu-board-container');
+                this.scoreEl = pikachuGameScreen.querySelector('#score');
+                this.startBtn = pikachuGameScreen.querySelector('#start-button');
+                this.restartBtn = pikachuGameScreen.querySelector('#pikachu-restart-button');
+                this.modal = pikachuGameScreen.querySelector('#pikachu-modal');
+                this.modalTitle = pikachuGameScreen.querySelector('#pikachu-modal-title');
+                this.finalScoreEl = pikachuGameScreen.querySelector('#pikachu-final-score');
+                this.progressBar = pikachuGameScreen.querySelector('#progress-bar');
+                this.canvas = pikachuGameScreen.querySelector('#line-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                
+                this.startBtn.addEventListener('click', () => this.startGame());
+                this.restartBtn.addEventListener('click', () => this.startGame());
+                window.addEventListener('resize', () => this.resizeCanvas());
+            },
+
+            reset() {
+                this.stop();
+                this.gameBoard.innerHTML = '';
+                this.boardContainer.classList.add('hidden');
+                this.scoreEl.textContent = '0';
+                this.modal.classList.add('hidden');
+                this.progressBar.style.width = '100%';
+            },
+
+            stop() {
+                if (this.timer) clearInterval(this.timer);
+            },
+
+            startGame() {
+                // --- RESPONSIVE BOARD LOGIC ---
+                if (window.innerWidth < 768) { // For mobile screens
+                    this.COLS = 8;
+                    this.ROWS = 12;
+                } else { // For desktop screens
+                    this.COLS = 12;
+                    this.ROWS = 8;
+                }
+                
+                // --- DYNAMIC CALCULATIONS ---
+                this.PADDING_COLS = this.COLS + 2;
+                this.PADDING_ROWS = this.ROWS + 2;
+                this.TOTAL_PAIRS = (this.COLS * this.ROWS) / 2;
+
+                SoundManager.playSound('game_start');
+                SoundManager.playMusic('pikachu_music');
+                this.score = 0;
+                this.pairsLeft = this.TOTAL_PAIRS;
+                this.timeLeft = this.TIME_LIMIT;
+                this.scoreEl.textContent = '0';
+                this.modal.classList.add('hidden');
+                this.stop();
+                
+                this.boardContainer.classList.remove('hidden');
+                this.gameBoard.style.gridTemplateColumns = `repeat(${this.COLS}, 1fr)`;
+                
+                this.generateBoard();
+                this.renderBoard();
+                
+                this.timer = setInterval(() => this.updateTimer(), 1000);
+                this.updateProgressBar();
+            },
+            
+            generateBoard() {
+                this.board = Array.from({ length: this.PADDING_ROWS }, () => Array(this.PADDING_COLS).fill(null));
+                let positions = [];
+                for (let r = 1; r <= this.ROWS; r++) {
+                    for (let c = 1; c <= this.COLS; c++) positions.push({r, c});
+                }
+                positions.sort(() => Math.random() - 0.5);
+                
+                for (let i = 0; i < this.TOTAL_PAIRS; i++) {
+                    const icon = this.ICONS[i % this.NUM_ICONS];
+                    const pos1 = positions.pop();
+                    const pos2 = positions.pop();
+                    this.board[pos1.r][pos1.c] = icon;
+                    this.board[pos2.r][pos2.c] = icon;
+                }
+            },
+
+            renderBoard() {
+                this.gameBoard.innerHTML = '';
+                for (let r = 1; r <= this.ROWS; r++) {
+                    for (let c = 1; c <= this.COLS; c++) {
+                        const tile = document.createElement('div');
+                        tile.classList.add('tile');
+                        tile.dataset.r = r;
+                        tile.dataset.c = c;
+                        
+                        if (this.board[r][c]) {
+                            const iconSpan = document.createElement('span');
+                            iconSpan.textContent = this.board[r][c];
+                            tile.appendChild(iconSpan);
+                            tile.addEventListener('click', (e) => this.onTileClick(e));
+                        } else {
+                            tile.style.opacity = '0';
+                            tile.style.pointerEvents = 'none';
+                        }
+                        this.gameBoard.appendChild(tile);
+                    }
+                }
+                this.resizeCanvas();
+            },
+            
+            onTileClick(e) {
+                const clickedTileEl = e.currentTarget;
+                SoundManager.playSound('tile_click');
+
+                const r = parseInt(clickedTileEl.dataset.r);
+                const c = parseInt(clickedTileEl.dataset.c);
+                if (!this.selectedTile) {
+                    this.selectedTile = { r, c, el: clickedTileEl };
+                    clickedTileEl.classList.add('selected');
+                } else {
+                    if (this.selectedTile.r === r && this.selectedTile.c === c) return;
+                    const currentIcon = this.board[r][c];
+                    const selectedIcon = this.board[this.selectedTile.r][this.selectedTile.c];
+                    this.selectedTile.el.classList.remove('selected');
+                    const path = this.checkPath(this.selectedTile, { r, c });
+                    if (currentIcon && selectedIcon && currentIcon === selectedIcon && path) {
+                        SoundManager.playSound('pair_match');
+                        this.score += 100;
+                        this.scoreEl.textContent = this.score;
+                        this.pairsLeft--;
+                        this.drawPath(path);
+                        const tileToHide1 = clickedTileEl;
+                        const tileToHide2 = this.selectedTile.el;
+                        setTimeout(() => {
+                            tileToHide1.style.opacity = '0'; tileToHide1.style.pointerEvents = 'none';
+                            tileToHide2.style.opacity = '0'; tileToHide2.style.pointerEvents = 'none';
+                        }, 100);
+                        this.board[r][c] = null;
+                        this.board[this.selectedTile.r][this.selectedTile.c] = null;
+                        if (this.pairsLeft === 0) this.endGame(true);
+                    } else {
+                        SoundManager.playSound('error');
+                    }
+                    this.selectedTile = null;
+                }
+            },
+
+            drawPath(path) {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                const firstTile = this.gameBoard.querySelector('.tile');
+                if (!firstTile) return;
+                const tileWidth = firstTile.offsetWidth;
+                const tileHeight = firstTile.offsetHeight;
+                const gap = parseFloat(window.getComputedStyle(this.gameBoard).gap);
+                const getCanvasCoords = (point) => {
+                    const x = (point.c - 1) * (tileWidth + gap) + tileWidth / 2;
+                    const y = (point.r - 1) * (tileHeight + gap) + tileHeight / 2;
+                    return { x, y };
+                };
+                this.ctx.beginPath();
+                this.ctx.strokeStyle = '#facc15'; this.ctx.lineWidth = 5;
+                this.ctx.lineCap = 'round'; this.ctx.lineJoin = 'round';
+                this.ctx.shadowColor = '#facc15'; this.ctx.shadowBlur = 10;
+                const startCoords = getCanvasCoords(path[0]);
+                this.ctx.moveTo(startCoords.x, startCoords.y);
+                for (let i = 1; i < path.length; i++) {
+                    const nextCoords = getCanvasCoords(path[i]);
+                    this.ctx.lineTo(nextCoords.x, nextCoords.y);
+                }
+                this.ctx.stroke();
+                setTimeout(() => this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height), 300);
+            },
+            
+            checkPath(p1, p2) {
+                let path = this.checkLine(p1, p2); if(path) return path;
+                path = this.checkOneTurn(p1, p2); if(path) return path;
+                path = this.checkTwoTurns(p1, p2); if(path) return path;
+                return null;
+            },
+            isLineClear(p1, p2) {
+                let [r1, c1] = [p1.r, p1.c]; let [r2, c2] = [p2.r, p2.c];
+                if (r1 === r2) {
+                    for (let c = Math.min(c1, c2) + 1; c < Math.max(c1, c2); c++) if (this.board[r1][c]) return false;
+                    return true;
+                }
+                if (c1 === c2) {
+                    for (let r = Math.min(r1, r2) + 1; r < Math.max(r1, r2); r++) if (this.board[r][c1]) return false;
+                    return true;
+                }
+                return false;
+            },
+            checkLine(p1, p2) {
+                if ((p1.r === p2.r || p1.c === p2.c) && this.isLineClear(p1, p2)) return [p1, p2];
+                return null;
+            },
+            checkOneTurn(p1, p2) {
+                const c1 = { r: p1.r, c: p2.c };
+                if (this.board[c1.r][c1.c] === null && this.isLineClear(p1, c1) && this.isLineClear(c1, p2)) return [p1, c1, p2];
+                const c2 = { r: p2.r, c: p1.c };
+                if (this.board[c2.r][c2.c] === null && this.isLineClear(p1, c2) && this.isLineClear(c2, p2)) return [p1, c2, p2];
+                return null;
+            },
+            checkTwoTurns(p1, p2) {
+                for(let c = 0; c < this.PADDING_COLS; c++) {
+                    const c1 = { r: p1.r, c: c}; const c2 = { r: p2.r, c: c};
+                    if (this.board[c1.r][c1.c] === null && this.board[c2.r][c2.c] === null && this.isLineClear(p1, c1) && this.isLineClear(c1, c2) && this.isLineClear(c2, p2)) return [p1, c1, c2, p2];
+                }
+                for(let r = 0; r < this.PADDING_ROWS; r++) {
+                     const c1 = { r: r, c: p1.c }; const c2 = { r: r, c: p2.c };
+                     if (this.board[c1.r][c1.c] === null && this.board[c2.r][c2.c] === null && this.isLineClear(p1, c1) && this.isLineClear(c1, c2) && this.isLineClear(c2, p2)) return [p1, c1, c2, p2];
+                }
+                return null;
+            },
+            updateTimer() {
+                this.timeLeft--;
+                this.updateProgressBar();
+                if (this.timeLeft <= 0) this.endGame(false);
+            },
+            updateProgressBar() {
+                const percentage = (this.timeLeft / this.TIME_LIMIT) * 100;
+                this.progressBar.style.width = `${percentage}%`;
+            },
+            endGame(isWin) {
+                this.stop();
+                SoundManager.stopMusic();
+                if (isWin) {
+                    SoundManager.playSound('game_win');
+                    this.modalTitle.textContent = "YOU WIN!";
+                    this.score += this.timeLeft * 10;
+                    this.scoreEl.textContent = this.score;
+                } else {
+                    SoundManager.playSound('game_over');
+                     this.modalTitle.textContent = "GAME OVER";
+                }
+                this.finalScoreEl.textContent = this.score;
+                this.modal.classList.remove('hidden');
+            },
+            resizeCanvas() {
+                 setTimeout(() => {
+                      if(this.canvas && this.gameBoard.offsetParent !== null) {
+                           this.canvas.width = this.gameBoard.offsetWidth;
+                           this.canvas.height = this.gameBoard.offsetHeight;
+                      }
+                 }, 100);
+            }
+        };
+        PikachuGame.init();
+        
+        // --- Card Game Logic ---
+        const CardGame = {
+            cards: null, promptMessage: null, resultMessage: null, actionButton: null,
+            levelDisplay: null, root: null,
+            
+            choices: ['rock', 'paper', 'scissors'],
+            choiceNames: { rock: 'Búa ✊', paper: 'Bao ✋', scissors: 'Kéo ✌️' },
+            
+            currentLevel: 1, maxLevel: 10, targetCard: '', lastTargetCard: '',
+            gameInProgress: false, restrictedPositionIndex: null,
+            shuffleTimeout: null,
+
+            init() {
+                this.cards = cardGameScreen.querySelectorAll('.card');
+                this.promptMessage = cardGameScreen.querySelector('#prompt-message');
+                this.resultMessage = cardGameScreen.querySelector('#result-message');
+                this.actionButton = cardGameScreen.querySelector('#action-button');
+                this.levelDisplay = cardGameScreen.querySelector('#level-display');
+                this.root = document.documentElement;
+
+                this.cards.forEach(card => card.addEventListener('click', (e) => this.handleCardClick(e)));
+                this.actionButton.addEventListener('click', () => {
+                    SoundManager.playSound('button_click');
+                    this.startLevel();
+                });
+            },
+
+            reset() {
+                this.stop();
+                this.currentLevel = 1;
+                this.lastTargetCard = '';
+                this.actionButton.textContent = 'Bắt đầu';
+                this.actionButton.classList.remove('hidden');
+                this.promptMessage.textContent = 'Sẵn sàng thử thách trí nhớ của bạn?';
+                this.resultMessage.textContent = '';
+                this.levelDisplay.textContent = 'Cấp 1';
+                this.cards.forEach((card, index) => {
+                    card.classList.remove('flipped');
+                    card.style.left = `${index * 110}px`;
+                });
+            },
+
+            stop() {
+                if (this.shuffleTimeout) clearTimeout(this.shuffleTimeout);
+                this.gameInProgress = false;
+            },
+            
+            shuffle(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            },
+
+            startLevel() {
+                if (this.currentLevel === 1) {
+                    SoundManager.playMusic('card_game_music');
+                }
+                if (this.currentLevel > this.maxLevel) {
+                    SoundManager.stopMusic();
+                    SoundManager.playSound('victory_fanfare');
+                    this.promptMessage.textContent = "CHÚC MỪNG!";
+                    this.resultMessage.textContent = "Bạn đã phá đảo trò chơi này!";
+                    this.resultMessage.className = 'min-h-[56px] text-xl font-semibold text-green-500';
+                    this.actionButton.textContent = 'Chơi Lại Từ Đầu';
+                    this.actionButton.classList.remove('hidden');
+                    this.currentLevel = 1; this.lastTargetCard = '';
+                    return;
+                }
+                this.gameInProgress = true;
+                this.resultMessage.textContent = '';
+                this.actionButton.classList.add('hidden');
+                this.levelDisplay.textContent = `Cấp ${this.currentLevel}`;
+                const difficultyStep = (this.currentLevel - 1) % 5;
+                let shuffleSpeedValue = 0.1;
+                if (this.currentLevel < 9) {
+                    shuffleSpeedValue = Math.max(0.15, 0.45 - (difficultyStep * ((0.45 - 0.15) / 4)));
+                } else if (this.currentLevel === 9) { shuffleSpeedValue = 0.12; }
+                this.root.style.setProperty('--shuffle-speed', `${shuffleSpeedValue}s`);
+                this.cards.forEach((card, index) => {
+                    card.classList.remove('flipped');
+                    card.style.left = `${index * 110}px`;
+                    card.style.zIndex = '1';
+                });
+                let possibleChoices = this.choices.filter(choice => choice !== this.lastTargetCard);
+                this.targetCard = possibleChoices[Math.floor(Math.random() * possibleChoices.length)];
+                this.lastTargetCard = this.targetCard;
+                this.promptMessage.textContent = this.currentLevel <= 5 ? `Hãy theo dõi lá ${this.choiceNames[this.targetCard]}!` : 'Ghi nhớ vị trí các lá bài nhé!';
+                this.shuffleTimeout = setTimeout(() => this.flipAndShuffle(), 2000);
+            },
+            
+            flipAndShuffle() {
+                SoundManager.playSound('card_flip');
+                this.cards.forEach(card => card.classList.add('flipped'));
+                let shuffleCount = 5;
+                if (this.currentLevel === 9) shuffleCount = 7;
+                else if (this.currentLevel === 10) shuffleCount = 9;
+                this.shuffleTimeout = setTimeout(() => this.performShuffle(shuffleCount), 800);
+            },
+
+            performShuffle(shuffleCount) {
+                if (shuffleCount <= 0) {
+                    this.promptMessage.textContent = this.currentLevel > 5 ? `Hãy tìm lá ${this.choiceNames[this.targetCard]}!` : "Chọn lá bài của bạn!";
+                    this.gameInProgress = false; return;
+                }
+
+                SoundManager.playSound('card_shuffle');
+                let positions;
+                if (shuffleCount === 1) {
+                    const targetCardElement = cardGameScreen.querySelector(`.card[data-choice="${this.targetCard}"]`);
+                    const targetCardInitialIndex = Array.from(this.cards).indexOf(targetCardElement);
+                    do { positions = this.shuffle([0, 1, 2]); }
+                    while (this.restrictedPositionIndex !== null && positions[targetCardInitialIndex] === this.restrictedPositionIndex);
+                    this.restrictedPositionIndex = null;
+                } else { positions = this.shuffle([0, 1, 2]); }
+                this.cards.forEach((card, index) => {
+                    card.style.left = `${positions[index] * 110}px`;
+                    card.style.zIndex = '2';
+                });
+                const difficultyStep = (this.currentLevel - 1) % 5;
+                let shuffleInterval = 150;
+                if(this.currentLevel < 9) {
+                    shuffleInterval = Math.max(200, 550 - (difficultyStep * ((550-200)/4)));
+                } else if (this.currentLevel === 9) { shuffleInterval = 170; }
+                this.shuffleTimeout = setTimeout(() => this.performShuffle(shuffleCount - 1), shuffleInterval);
+            },
+
+            handleCardClick(e) {
+                if (this.gameInProgress) return;
+                SoundManager.playSound('card_flip');
+                const chosenCardElement = e.currentTarget;
+                const chosenCard = chosenCardElement.dataset.choice;
+                this.gameInProgress = true;
+                const leftValue = parseInt(chosenCardElement.style.left);
+                this.restrictedPositionIndex = Math.round(leftValue / 110);
+                this.cards.forEach(card => card.classList.remove('flipped'));
+                if (chosenCard === this.targetCard) {
+                    SoundManager.playSound('level_win');
+                    const winTitles = ["Thiên Lý Nhãn", "Hỏa Nhãn Kim Tinh", "Huệ Quang Pháp Nhãn", "Mắt Thần", "Tinh Mắt Siêu Phàm"];
+                    this.resultMessage.textContent = `"${winTitles[Math.floor(Math.random() * winTitles.length)]}"! Bạn giỏi thật!`;
+                    this.resultMessage.className = 'min-h-[56px] text-xl font-semibold text-green-500';
+                    this.currentLevel++;
+                    this.shuffleTimeout = setTimeout(() => this.startLevel(), 2000);
+                } else {
+                    SoundManager.playSound('level_lose');
+                    const loseMessages = ["Mắt kém quá, bớt lướt TopTop lại đi!", "Chà, có vẻ bạn cần một cặp kính mới rồi!", "Sai rồi! Lần này tập trung hơn nhé!"];
+                    this.resultMessage.textContent = loseMessages[Math.floor(Math.random() * loseMessages.length)];
+                    this.resultMessage.className = 'min-h-[56px] text-xl font-semibold text-red-500';
+                    this.actionButton.textContent = `Chơi Lại (Cấp ${this.currentLevel})`;
+                    this.actionButton.classList.remove('hidden');
+                }
+            }
+        };
+        CardGame.init();
+
+    </script>
+</body>
+</html>
+

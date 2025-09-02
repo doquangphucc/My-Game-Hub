@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo cáo - Quản lý Kho</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- Thanh điều hướng bên trái -->
+    <aside class="sidebar">
+        <div class="sidebar-header">Quản Lý Nhập Xuất Kho Tổng</div>
+        <ul class="sidebar-nav">
+            <li><a href="dashboard.html">Bảng điều khiển</a></li>
+            <li><a href="products.html">Quản lý Sản phẩm</a></li>
+            <li><a href="imports.html">Quản lý Nhập hàng</a></li>
+            <li><a href="exports.html">Quản lý Xuất hàng</a></li>
+            <li><a href="reports.html">Báo cáo</a></li>
+            <li id="nav-users"><a href="users.html">Quản lý Người dùng</a></li>
+        </ul>
+    </aside>
+
+    <!-- Nội dung chính -->
+    <main class="main-content">
+        <!-- Tiêu đề trang -->
+        <header class="header">
+            <div class="user-info">
+                Xin chào, <span id="user-info-fullname">...</span>
+            </div>
+            <button id="logout-button">Đăng xuất</button>
+        </header>
+
+        <!-- Phần nội dung của trang Báo cáo -->
+        <section class="page-content">
+            <h1 class="page-title">Báo cáo Giao dịch đã duyệt</h1>
+
+            <div class="card">
+                <table id="reports-table">
+                    <thead>
+                        <tr>
+                            <th>Loại Giao dịch</th>
+                            <th>ID Phiếu</th>
+                            <th>Sản phẩm</th>
+                            <th>Số lượng</th>
+                            <th>Ngày thực hiện</th>
+                            <th>Người duyệt</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dữ liệu báo cáo sẽ được chèn vào đây -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/reports.js"></script>
+</body>
+</html>

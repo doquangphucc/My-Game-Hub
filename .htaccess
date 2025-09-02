@@ -1,0 +1,37 @@
+# Bật công cụ Rewrite URL của server
+RewriteEngine On
+
+# Đặt thư mục gốc của project (nếu cần)
+# Ví dụ: nếu project của bạn nằm trong http://localhost/xuatnhapkho/
+# thì để là RewriteBase /xuatnhapkho/
+# Nếu chạy trên domain chính thì để là RewriteBase /
+RewriteBase /xuatnhapkho/
+
+# ----------------------------------------------------------------------
+# BẢO MẬT
+# ----------------------------------------------------------------------
+
+# Chặn người dùng xem danh sách file trong các thư mục
+Options -Indexes
+
+# Chặn truy cập trực tiếp vào các file nhạy cảm
+<FilesMatch "\.(htaccess|sql|php)$">
+    Require all denied
+</FilesMatch>
+
+# Chặn truy cập vào thư mục php, trừ khi được gọi từ code
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /xuatnhapkho/php/ [NC]
+RewriteRule .* - [F,L]
+
+# ----------------------------------------------------------------------
+# REWRITE URL
+# ----------------------------------------------------------------------
+
+# ĐÃ THAY ĐỔI: Không cần quy tắc cho trang chủ nữa, server sẽ tự tìm index.html
+
+# Xử lý các yêu cầu không có đuôi .html
+# Nếu yêu cầu không phải là một file hoặc thư mục có thật...
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+# ...thì tự động tìm file .html tương ứng trong thư mục /html
+RewriteRule ^(.*)$ html/$1.html [L]

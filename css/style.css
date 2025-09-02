@@ -1,0 +1,319 @@
+/* File: css/style.css */
+/* Chức năng: Định dạng layout chung cho các trang quản trị (dashboard, products...). */
+
+:root {
+    --sidebar-bg: #2c3e50;
+    --sidebar-text: #ecf0f1;
+    --sidebar-hover-bg: #34495e;
+    --sidebar-active-bg: #007bff;
+    --header-bg: #ffffff;
+    --header-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    --body-bg: #f8f9fa;
+    --text-color: #343a40;
+    --card-bg: #ffffff;
+    --border-color: #dee2e6;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    background-color: var(--body-bg);
+    color: var(--text-color);
+    display: flex;
+}
+
+.sidebar {
+    width: 250px;
+    background-color: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-header {
+    padding: 20px;
+    text-align: center;
+    font-size: 20px; /* <--- Dòng này */
+    font-weight: bold;
+    border-bottom: 1px solid #4a627a;
+}
+
+.sidebar-nav {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+    flex-grow: 1;
+}
+
+.sidebar-nav a {
+    display: block;
+    padding: 15px 20px;
+    color: var(--sidebar-text);
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.sidebar-nav a:hover {
+    background-color: var(--sidebar-hover-bg);
+}
+
+.sidebar-nav a.active {
+    background-color: var(--sidebar-active-bg);
+    font-weight: bold;
+}
+
+#nav-users {
+    display: none;
+}
+
+.main-content {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    display: flex;
+    flex-direction: column;
+}
+
+.header {
+    background-color: var(--header-bg);
+    box-shadow: var(--header-shadow);
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 60px;
+    box-sizing: border-box;
+}
+
+.user-info {
+    font-weight: 600;
+}
+
+#logout-button {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#logout-button:hover {
+    background-color: #c82333;
+}
+
+.page-content {
+    padding: 30px;
+    flex-grow: 1;
+}
+
+.page-title {
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 28px;
+}
+
+.card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+/* --- (MỚI) CSS CHO CÁC THẺ THỐNG KÊ --- */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* Tạo 3 cột bằng nhau */
+    gap: 20px; /* Khoảng cách giữa các thẻ */
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center; /* Căn giữa toàn bộ nội dung */
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.stat-card h2 {
+    margin-top: 0;
+    font-size: 16px;
+    color: #6c757d; /* Màu chữ xám cho tiêu đề */
+}
+
+.stat-card p {
+    margin-bottom: 0;
+    font-size: 36px; /* Kích thước số lớn */
+    font-weight: bold;
+    color: var(--text-color);
+}
+/* -------------------------------------- */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+table th, table td {
+    border: 1px solid var(--border-color);
+    padding: 12px;
+    text-align: left;
+}
+
+table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+}
+
+tbody tr:nth-child(odd) {
+    background-color: #fdfdff;
+}
+.status-approved {
+    background-color: #28a745;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+.status-pending {
+    background-color: #ffc107;
+    color: #212529;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+.form-group label {
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+.form-group input, .form-group select {
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    font-size: 14px;
+}
+.form-group button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+}
+.delete-btn {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.approve-btn {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.approve-btn:hover {
+    background-color: #218838;
+}
+.detail-btn {
+    background-color: #17a2b8;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 14px;
+}
+.detail-btn:hover {
+    background-color: #138496;
+}
+.report-body {
+    background-color: #e9ecef;
+    display: block;
+}
+.report-container {
+    width: 800px;
+    margin: 30px auto;
+    background-color: white;
+    padding: 40px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    border: 1px solid #ccc;
+}
+.quick-actions {
+    margin-bottom: 20px;
+    display: flex;
+    gap: 15px;
+}
+.action-btn {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+.action-btn:hover {
+    opacity: 0.9;
+}
+.action-btn.import {
+    background-color: #007bff;
+}
+.action-btn.export {
+    background-color: #28a745;
+}
+#product-info {
+    display: block;
+    margin-top: 5px;
+    color: #6c757d;
+    font-style: italic;
+}
+.report-header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 30px; }
+.report-header h1 { margin: 0; }
+.report-section { margin-bottom: 30px; }
+.report-section h2 { border-bottom: 1px solid #eee; padding-bottom: 5px; margin-top: 0; }
+.report-footer { margin-top: 60px; }
+.signatures { display: flex; justify-content: space-around; margin-top: 20px; text-align: center; }
+.signature-box { margin-top: 60px; }
+.report-actions { text-align: center; margin-bottom: 30px; }
+.report-actions button { padding: 10px 20px; margin: 0 10px; font-size: 16px; cursor: pointer; }
+
+@media print {
+    .report-body { background-color: white; }
+    .report-actions, .sidebar, .header { display: none; }
+    .report-container { width: 100%; margin: 0; box-shadow: none; border: none; }
+    .main-content { margin-left: 0; width: 100%; }
+}
+.modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
+.modal-content { background-color: #fefefe; margin: 10% auto; padding: 30px; border: 1px solid #888; width: 80%; max-width: 500px; border-radius: 8px; }
+.close-btn { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+.close-btn:hover, .close-btn:focus { color: black; }
+.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.add-btn { background-color: #007bff; color: white; padding: 10px 15px; border-radius: 5px; font-weight: bold; cursor: pointer; border: none; }
+.edit-btn { background-color: #ffc107; color: #212529; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin-right: 5px;}

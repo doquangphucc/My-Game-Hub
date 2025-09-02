@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Người dùng - Quản lý Kho</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- Layout chung -->
+    <aside class="sidebar">
+        <div class="sidebar-header">Quản Lý Nhập Xuất Kho Tổng</div>
+        <ul class="sidebar-nav">
+            <li><a href="dashboard.html">Bảng điều khiển</a></li>
+            <li><a href="products.html">Quản lý Sản phẩm</a></li>
+            <li><a href="imports.html">Quản lý Nhập hàng</a></li>
+            <li><a href="exports.html">Quản lý Xuất hàng</a></li>
+            <li><a href="reports.html">Báo cáo</a></li>
+            <li id="nav-users"><a href="users.html">Quản lý Người dùng</a></li>
+        </ul>
+    </aside>
+    <main class="main-content">
+        <header class="header">
+            <div class="user-info">
+                Xin chào, <span id="user-info-fullname">...</span>
+            </div>
+            <button id="logout-button">Đăng xuất</button>
+        </header>
+
+        <!-- Nội dung trang -->
+        <section class="page-content">
+            <div class="page-header">
+                <h1 class="page-title">Quản lý Người dùng</h1>
+                <button id="add-user-btn" class="add-btn">Thêm người dùng mới</button>
+            </div>
+
+            <div class="card">
+                <table id="users-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tên đăng nhập</th>
+                            <th>Họ và tên</th>
+                            <th>Chức vụ</th>
+                            <th>Cấp độ quyền</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal cho việc thêm/sửa người dùng -->
+    <div id="user-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2 id="modal-title">Thêm người dùng mới</h2>
+            <form id="user-form">
+                <input type="hidden" id="user_id" name="id">
+                <div class="form-group">
+                    <label for="username">Tên đăng nhập (*)</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Mật khẩu</label>
+                    <input type="password" id="password" name="password">
+                    <small>Để trống nếu không muốn thay đổi mật khẩu.</small>
+                </div>
+                <div class="form-group">
+                    <label for="full_name">Họ và tên (*)</label>
+                    <input type="text" id="full_name" name="full_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="position">Chức vụ</label>
+                    <input type="text" id="position" name="position">
+                </div>
+                <div class="form-group">
+                    <label for="permission_level">Cấp độ quyền (*)</label>
+                    <select id="permission_level" name="permission_level" required>
+                        <option value="1">1 - Admin</option>
+                        <option value="2">2 - Manager</option>
+                        <option value="3">3 - Staff</option>
+                    </select>
+                </div>
+                <button type="submit">Lưu thay đổi</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/users.js"></script>
+</body>
+</html>

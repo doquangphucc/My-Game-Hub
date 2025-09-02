@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Sản phẩm - Quản lý Kho</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- Thanh điều hướng bên trái (giống hệt dashboard) -->
+    <aside class="sidebar">
+        <div class="sidebar-header">Quản Lý Nhập Xuất Kho Tổng</div>
+        <ul class="sidebar-nav">
+            <li><a href="dashboard.html">Bảng điều khiển</a></li>
+            <li><a href="products.html">Quản lý Sản phẩm</a></li>
+            <li><a href="imports.html">Quản lý Nhập hàng</a></li>
+            <li><a href="exports.html">Quản lý Xuất hàng</a></li>
+            <li><a href="reports.html">Báo cáo</a></li>
+            <li id="nav-users"><a href="users.html">Quản lý Người dùng</a></li>
+        </ul>
+    </aside>
+
+    <!-- Nội dung chính -->
+    <main class="main-content">
+        <!-- Tiêu đề trang (giống hệt dashboard) -->
+        <header class="header">
+            <div class="user-info">
+                Xin chào, <span id="user-info-fullname">...</span>
+            </div>
+            <button id="logout-button">Đăng xuất</button>
+        </header>
+
+        <!-- Phần nội dung của trang Quản lý Sản phẩm -->
+        <section class="page-content">
+            <h1 class="page-title">Quản lý Sản phẩm</h1>
+
+            <!-- Form thêm sản phẩm mới -->
+            <div class="card" id="add-product-form-container">
+                <h2>Thêm sản phẩm mới</h2>
+                <form id="add-product-form" class="form-grid">
+                    <div class="form-group">
+                        <label for="product_code">Mã sản phẩm (*)</label>
+                        <input type="text" id="product_code" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product_name">Tên sản phẩm (*)</label>
+                        <input type="text" id="product_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category">Loại (*)</label>
+                        <select id="category" required>
+                            <option value="">-- Chọn loại --</option>
+                            <option value="shell">Vỏ (Shell)</option>
+                            <option value="internal">Ruột (Internal)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="quantity_on_hand">Số lượng ban đầu</label>
+                        <input type="number" id="quantity_on_hand" value="0" min="0">
+                    </div>
+                     <div class="form-group">
+                        <label for="detail_1">Chi tiết 1 (Vật liệu/Loại linh kiện)</label>
+                        <input type="text" id="detail_1">
+                    </div>
+                     <div class="form-group">
+                        <label for="detail_2">Chi tiết 2 (Vị trí)</label>
+                        <input type="text" id="detail_2">
+                    </div>
+                     <div class="form-group">
+                        <label for="detail_3">Chi tiết 3 (Màu sắc)</label>
+                        <input type="text" id="detail_3">
+                    </div>
+                    <div class="form-group full-width">
+                        <button type="submit">Thêm sản phẩm</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Bảng danh sách sản phẩm -->
+            <div class="card">
+                <h2>Danh sách sản phẩm</h2>
+                <table id="products-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Mã SP</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Loại</th>
+                            <th>Tồn kho</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dữ liệu sản phẩm sẽ được chèn vào đây -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/products.js"></script>
+</body>
+</html>

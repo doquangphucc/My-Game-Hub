@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết Phiếu Giao dịch</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="report-body">
+
+    <div class="report-container">
+        <div class="report-header">
+            <h1 id="report-title">CHI TIẾT PHIẾU GIAO DỊCH</h1>
+            <p>Ngày tạo báo cáo: <span id="report-creation-date"></span></p>
+        </div>
+
+        <div class="report-section">
+            <h2>Thông tin Giao dịch</h2>
+            <p><strong>Loại phiếu:</strong> <span id="detail-type"></span></p>
+            <p><strong>Mã phiếu:</strong> <span id="detail-id"></span></p>
+            <p><strong>Ngày thực hiện:</strong> <span id="detail-date"></span></p>
+        </div>
+
+        <div class="report-section">
+            <h2>Thông tin Sản phẩm</h2>
+            <p><strong>Mã sản phẩm:</strong> <span id="detail-product-code"></span></p>
+            <p><strong>Tên sản phẩm:</strong> <span id="detail-product-name"></span></p>
+            <p><strong>Số lượng:</strong> <span id="detail-quantity"></span></p>
+        </div>
+
+        <div class="report-section">
+            <h2>Thông tin Nhân sự</h2>
+            <p><strong>Người tạo phiếu:</strong> <span id="detail-creator-name"></span> (<span id="detail-creator-position"></span>)</p>
+            <p><strong>Người duyệt phiếu:</strong> <span id="detail-approver-name"></span></p>
+        </div>
+
+        <div class="report-footer">
+            <p>Xác nhận của các bên</p>
+            <div class="signatures">
+                <div class="signature-box">
+                    <p>Người tạo phiếu</p>
+                    <p>(Ký, ghi rõ họ tên)</p>
+                </div>
+                <div class="signature-box">
+                    <p>Người duyệt</p>
+                    <p>(Ký, ghi rõ họ tên)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="report-actions">
+        <button onclick="window.print()">In Phiếu</button>
+        <button onclick="window.close()">Đóng</button>
+    </div>
+
+    <script src="../js/report_detail.js"></script>
+</body>
+</html>

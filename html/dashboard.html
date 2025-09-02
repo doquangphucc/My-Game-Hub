@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng điều khiển - Quản lý Kho</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- Layout chung không đổi -->
+    <aside class="sidebar">
+        <div class="sidebar-header">Quản Lý Nhập Xuất Kho Tổng</div>
+        <ul class="sidebar-nav">
+            <li><a href="dashboard.html">Bảng điều khiển</a></li>
+            <li><a href="products.html">Quản lý Sản phẩm</a></li>
+            <li><a href="imports.html">Quản lý Nhập hàng</a></li>
+            <li><a href="exports.html">Quản lý Xuất hàng</a></li>
+            <li><a href="reports.html">Báo cáo</a></li>
+            <li id="nav-users"><a href="users.html">Quản lý Người dùng</a></li>
+        </ul>
+    </aside>
+    <main class="main-content">
+        <header class="header">
+            <div class="user-info">
+                Xin chào, <span id="user-info-fullname">...</span>
+            </div>
+            <button id="logout-button">Đăng xuất</button>
+        </header>
+
+        <!-- Nội dung trang Dashboard -->
+        <section class="page-content">
+            <h1 class="page-title">Bảng điều khiển</h1>
+
+            <!-- (MỚI) Các nút hành động nhanh -->
+            <div class="quick-actions">
+                <button id="quick-import-btn" class="action-btn import">Tạo Phiếu Nhập</button>
+                <button id="quick-export-btn" class="action-btn export">Tạo Phiếu Xuất</button>
+            </div>
+
+            <!-- Các thẻ thống kê -->
+            <!-- File: html/dashboard.html (đoạn cần thay đổi) -->
+
+            <!-- Các thẻ thống kê -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h2>Phiếu nhập hôm nay</h2>
+                    <p id="imports-today">0</p>
+                </div>
+                <div class="stat-card">
+                    <h2>Phiếu xuất hôm nay</h2>
+                    <p id="exports-today">0</p>
+                </div>
+                <div class="stat-card">
+                    <h2>Tổng loại sản phẩm</h2>
+                    <p id="total-products">0</p>
+                </div>
+            </div>
+
+            <!-- Bảng giao dịch gần đây -->
+            <div class="card">
+                <h2>Giao dịch trong ngày</h2>
+                <table id="transactions-table">
+                    <thead>
+                        <tr>
+                            <th>Loại</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Số lượng</th>
+                            <th>Người thực hiện</th>
+                            <th>Thời gian</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- (MỚI) Modal cho việc nhập/xuất nhanh -->
+    <div id="transaction-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2 id="modal-title">Tạo Phiếu</h2>
+            <form id="transaction-form">
+                <div class="form-group">
+                    <label for="product_code">Mã sản phẩm (*)</label>
+                    <input list="product-list" id="product_code" required autocomplete="off">
+                    <datalist id="product-list">
+                        <!-- Gợi ý sản phẩm sẽ được chèn vào đây -->
+                    </datalist>
+                    <small id="product-info"></small>
+                </div>
+                <div class="form-group">
+                    <label for="quantity">Số lượng (*)</label>
+                    <input type="number" id="quantity" min="1" required>
+                </div>
+                <button type="submit">Tạo Phiếu</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/dashboard.js"></script>
+</body>
+</html>
